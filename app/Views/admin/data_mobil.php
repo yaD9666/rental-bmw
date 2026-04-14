@@ -14,7 +14,7 @@
 
         body {
             display: flex;
-            background-color: #f5f6fa;
+            background: linear-gradient(135deg, #eef2f7, #f8fafc);
         }
 
         .sidebar {
@@ -45,10 +45,15 @@
             color: white;
             text-decoration: none;
             border-radius: 8px;
+            transition: 0.3s;
         }
 
         .menu a.active {
             background: #1c6ea4;
+        }
+
+        .menu a:hover {
+            background: #145a8d;
         }
 
         .menu i {
@@ -75,31 +80,74 @@
             align-items: center;
         }
 
+        .top h1 {
+            color: #2c3e50;
+        }
+
         .btn {
             background: #1c6ea4;
             color: white;
-            padding: 10px 15px;
-            border-radius: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
             text-decoration: none;
             cursor: pointer;
+            transition: 0.3s;
         }
 
+        .btn:hover {
+            background: #145a8d;
+        }
+
+        /* 🔥 TABLE MODERN */
         table {
             width: 100%;
-            margin-top: 20px;
-            background: #eee;
-            border-radius: 8px;
+            margin-top: 25px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
         }
 
-        th, td {
+        th {
             padding: 15px;
+            background: #1c6ea4;
+            color: white;
+            text-align: center;
         }
 
-        .status {
-            background: #cde5dc;
-            padding: 5px 10px;
-            border-radius: 10px;
+        td {
+            padding: 15px;
+            text-align: center;
+            vertical-align: middle;
         }
+
+        td:nth-child(2) {
+            text-align: left;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        td:nth-child(4) {
+            text-align: right;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f9fbfd;
+        }
+
+        /* 🔥 STATUS WARNA */
+        .status {
+            padding: 6px 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .tersedia { background: #2ecc71; }
+        .terpakai { background: #e67e22; }
+        .rusak { background: #e74c3c; }
 
         img {
             width: 80px;
@@ -123,11 +171,13 @@
             background: #fff;
             padding: 30px;
             width: 400px;
-            border-radius: 10px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
         }
 
         .modal-content h2 {
             margin-bottom: 20px;
+            color: #2c3e50;
         }
 
         .modal-content input,
@@ -159,7 +209,6 @@
 
 <body>
 
-<!-- SIDEBAR -->
 <div class="sidebar">
     <div>
         <div class="logo">M3XR</div>
@@ -172,18 +221,25 @@
             <a href="<?= base_url('admin/mobil') ?>" class="active">
                 <i class="fas fa-car"></i> Data Mobil
             </a>
+
+            <a href="<?= base_url('admin/user') ?>">
+                <i class="fas fa-user"></i> Kelola User
+            </a>
         </div>
     </div>
 
     <div class="user">
-        <?= session()->get('nama') ?>
+        <div class="user-name">
+            <?= session()->get('nama') ?>
+        </div>
+        <small>Admin</small>
+
         <a href="<?= base_url('logout') ?>" class="logout">
             <i class="fas fa-sign-out-alt"></i>
         </a>
     </div>
 </div>
 
-<!-- CONTENT -->
 <div class="content">
     <div class="top">
         <h1>Data Mobil</h1>
@@ -208,14 +264,26 @@
             <td><?= $m['nama_mobil'] ?></td>
             <td><?= $m['plat'] ?? '-' ?></td>
             <td>Rp <?= number_format($m['harga_sewa']) ?></td>
-            <td><span class="status"><?= $m['status'] ?></span></td>
-            <td><a href="#">Edit</a></td>
+            <td>
+                <span class="status <?= $m['status'] ?>">
+                    <?= $m['status'] ?>
+                </span>
+            </td>
+            <td>
+                <a href="#" onclick="openEditModal(
+                    '<?= $m['id'] ?>',
+                    '<?= $m['nama_mobil'] ?>',
+                    '<?= $m['plat'] ?>',
+                    '<?= $m['harga_sewa'] ?>',
+                    '<?= $m['status'] ?>'
+                )">Edit</a>
+            </td>
         </tr>
         <?php endforeach; ?>
     </table>
 </div>
 
-<!-- MODAL TAMBAH MOBIL -->
+<!-- MODAL TAMBAH -->
 <div class="modal" id="modal">
     <div class="modal-content">
         <h2>Tambah Mobil</h2>
@@ -224,7 +292,6 @@
             <input type="text" name="nama_mobil" placeholder="Nama Mobil" required>
             <input type="text" name="plat" placeholder="Plat Nomor" required>
             <input type="number" name="harga_sewa" placeholder="Harga Sewa" required>
-
             <input type="file" name="gambar" required>
 
             <select name="status">
@@ -239,6 +306,32 @@
     </div>
 </div>
 
+<!-- MODAL EDIT -->
+<div class="modal" id="modalEdit">
+    <div class="modal-content">
+        <h2>Edit Mobil</h2>
+
+        <form action="<?= base_url('admin/mobil/update') ?>" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="id" id="edit_id">
+
+            <input type="text" name="nama_mobil" id="edit_nama" required>
+            <input type="text" name="plat" id="edit_plat" required>
+            <input type="number" name="harga_sewa" id="edit_harga" required>
+
+            <input type="file" name="gambar">
+
+            <select name="status" id="edit_status">
+                <option value="tersedia">Tersedia</option>
+                <option value="terpakai">Terpakai</option>
+                <option value="rusak">Rusak</option>
+            </select>
+
+            <button type="submit" class="btn-save">Update</button>
+            <button type="button" class="btn-cancel" onclick="closeEditModal()">Batal</button>
+        </form>
+    </div>
+</div>
+
 <script>
 function openModal() {
     document.getElementById('modal').style.display = 'flex';
@@ -246,6 +339,20 @@ function openModal() {
 
 function closeModal() {
     document.getElementById('modal').style.display = 'none';
+}
+
+function openEditModal(id, nama, plat, harga, status) {
+    document.getElementById('modalEdit').style.display = 'flex';
+
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_nama').value = nama;
+    document.getElementById('edit_plat').value = plat;
+    document.getElementById('edit_harga').value = harga;
+    document.getElementById('edit_status').value = status;
+}
+
+function closeEditModal() {
+    document.getElementById('modalEdit').style.display = 'none';
 }
 </script>
 

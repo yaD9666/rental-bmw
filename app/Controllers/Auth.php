@@ -8,7 +8,6 @@ class Auth extends BaseController
 {
     public function index()
     {
-        // kalau sudah login, redirect sesuai role
         if (session()->get('isLoggedIn')) {
             return $this->redirectByRole(session()->get('role'));
         }
@@ -20,29 +19,31 @@ class Auth extends BaseController
     {
         $session = session();
         $model = new UserModel();
+        $db = \Config\Database::connect(); // ✅ tambahan
 
-        // ambil input
         $username = trim($this->request->getPost('username'));
         $password = $this->request->getPost('password');
 
-        // validasi sederhana
         if (!$username || !$password) {
             return redirect()->back()->withInput()->with('error', 'Username dan Password wajib diisi');
         }
 
-        // cari user
         $user = $model->where('username', $username)->first();
 
         if (!$user) {
             return redirect()->back()->withInput()->with('error', 'User tidak ditemukan');
         }
 
-        // cek password
-        if ($password != $user['password']) {
+        // 🔥 TAMBAHAN: CEK STATUS
+        if ($user['status'] == 'nonaktif') {
+            return redirect()->back()->withInput()->with('error', 'User nonaktif');
+        }
+
+        // ✅ PERBAIKAN UTAMA DI SINI
+        if (!password_verify($password, $user['password'])) {
             return redirect()->back()->withInput()->with('error', 'Password salah');
         }
 
-        // set session
         $session->set([
             'id' => $user['id'],
             'nama' => $user['nama'],
@@ -50,17 +51,31 @@ class Auth extends BaseController
             'isLoggedIn' => true
         ]);
 
-        // redirect sesuai role
+        // ✅ TAMBAHAN: INSERT LOG LOGIN
+        $db->table('log')->insert([
+            'id_user' => $user['id'],
+            'activity' => 'Login berhasil sebagai ' . $user['role']
+        ]);
+
         return $this->redirectByRole($user['role']);
     }
 
     public function logout()
     {
+        $db = \Config\Database::connect(); // ✅ tambahan
+
+        // ✅ TAMBAHAN: INSERT LOG LOGOUT
+        if (session()->get('id')) {
+            $db->table('log')->insert([
+                'id_user' => session()->get('id'),
+                'activity' => 'Logout dari sistem'
+            ]);
+        }
+
         session()->destroy();
         return redirect()->to('/');
     }
 
-    // 🔥 fungsi helper redirect role (biar clean)
     private function redirectByRole($role)
     {
         switch ($role) {

@@ -3,6 +3,7 @@
 <head>
     <title>Dashboard Admin</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
     <style>
         * {
             margin: 0;
@@ -13,10 +14,9 @@
 
         body {
             display: flex;
-            background-color: #f5f6fa;
+            background: linear-gradient(135deg, #eef2f7, #f8fafc);
         }
 
-        /* SIDEBAR */
         .sidebar {
             width: 250px;
             height: 100vh;
@@ -61,7 +61,6 @@
             margin-right: 10px;
         }
 
-        /* USER */
         .user {
             padding: 20px;
             border-top: 1px solid rgba(255,255,255,0.2);
@@ -77,17 +76,16 @@
             float: right;
         }
 
-        /* CONTENT */
         .content {
             flex: 1;
             padding: 30px;
         }
 
         .content h1 {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            color: #2c3e50;
         }
 
-        /* CARDS */
         .cards {
             display: flex;
             gap: 20px;
@@ -95,38 +93,70 @@
         }
 
         .card {
-            background: #eee;
+            background: white;
             padding: 20px;
             flex: 1;
-            border-radius: 8px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
         }
 
         .card h3 {
-            color: #666;
+            color: #7f8c8d;
             font-weight: normal;
         }
 
         .card h2 {
             color: #1c6ea4;
             margin-top: 10px;
+            font-size: 28px;
         }
 
-        /* GRID MOBIL */
         .grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
 
+        .grid div {
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .grid div:hover {
+            transform: scale(1.03);
+        }
+
         .grid img {
             width: 100%;
+            height: 180px;          
+            object-fit: cover;      
             border-radius: 10px;
+        }
+
+        .grid p {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .grid small {
+            display: block;
+            margin-top: 4px;
+            color: #27ae60;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR -->
     <div class="sidebar">
         <div>
             <div class="logo">M3XR</div>
@@ -140,7 +170,7 @@
                      <i class="fas fa-car"></i> Data Mobil
                </a>
 
-                <a href="#">
+              <a href="<?= base_url('admin/user') ?>">
                     <i class="fas fa-user"></i> Kelola User
                 </a>
             </div>
@@ -152,18 +182,15 @@
             </div>
             <small>Admin</small>
 
-            <!-- 🔥 FIX DI SINI -->
             <a href="<?= base_url('logout') ?>" class="logout">
                 <i class="fas fa-sign-out-alt"></i>
             </a>
         </div>
     </div>
 
-    <!-- CONTENT -->
     <div class="content">
         <h1>Dashboard</h1>
 
-        <!-- CARDS -->
         <div class="cards">
             <div class="card">
                 <h3>Total Mobil</h3>
@@ -176,17 +203,16 @@
             </div>
 
             <div class="card">
-                <h3>Transaksi Berjalan</h3>
-                <h2>0</h2>
+                <h3>Total Transaksi Berjalan</h3>
+                <h2><?= $transaksi ?? 0 ?></h2>
             </div>
         </div>
 
-        <!-- GRID MOBIL -->
         <div class="grid">
             <?php foreach ($mobil as $m): ?>
                 <div>
                     <img src="<?= base_url('uploads/' . $m['gambar']) ?>">
-                    <p><b><?= $m['nama_mobil'] ?></b></p>
+                    <p><?= $m['nama_mobil'] ?></p>
                     <small>Rp <?= number_format($m['harga_sewa']) ?></small>
                 </div>
             <?php endforeach; ?>

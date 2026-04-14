@@ -17,7 +17,7 @@
         /* LEFT SIDE */
         .left {
             width: 50%;
-            background: url("https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6") no-repeat center center;
+            background: url("https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1400&q=80") no-repeat center center;
             background-size: cover;
             color: white;
             display: flex;
@@ -140,7 +140,7 @@
         <input type="password" name="password" placeholder="Password" required>
 
         <button type="submit">Login</button>
-    </form>
+    </form> 
 </div>
 
 </body>
